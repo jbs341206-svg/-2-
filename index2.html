@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>도시 열섬 효과 시뮬레이션</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#eef2f7;
+}
+
+.container{
+width:800px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:12px;
+}
+
+.visual{
+display:flex;
+justify-content:space-around;
+margin:30px 0;
+}
+
+.area{
+width:200px;
+height:200px;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:18px;
+font-weight:bold;
+color:white;
+}
+
+#city{
+background:#ff6b6b;
+}
+
+#nature{
+background:#4CAF50;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>도시 열섬 효과 시뮬레이션</h1>
+
+<p>
+도시는 아스팔트와 콘크리트 때문에 열을 더 많이 흡수합니다.
+시간에 따라 도시와 자연의 온도 변화를 비교해보세요.
+</p>
+
+<button onclick="startSimulation()">시뮬레이션 시작</button>
+
+<div class="visual">
+
+<div class="area" id="city">
+도시<br>
+<span id="cityTemp">30°C</span>
+</div>
+
+<div class="area" id="nature">
+자연<br>
+<span id="natureTemp">25°C</span>
+</div>
+
+</div>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<script>
+
+let cityTemps=[]
+let natureTemps=[]
+let labels=[]
+let chart
+
+function startSimulation(){
+
+cityTemps=[]
+natureTemps=[]
+labels=[]
+
+let city=30
+let nature=25
+
+for(let hour=6;hour<=18;hour++){
+
+city+=1.8
+nature+=0.9
+
+cityTemps.push(city.toFixed(1))
+natureTemps.push(nature.toFixed(1))
+labels.push(hour+"시")
+
+}
+
+drawChart()
+animateTemps()
+
+}
+
+function drawChart(){
+
+let ctx=document.getElementById("chart")
+
+if(chart){
+chart.destroy()
+}
+
+chart=new Chart(ctx,{
+type:"line",
+data:{
+labels:labels,
+datasets:[
+{
+label:"도시 온도",
+data:cityTemps,
+borderWidth:3
+},
+{
+label:"자연 온도",
+data:natureTemps,
+borderWidth:3
+}
+]
+}
+})
+
+}
+
+function animateTemps(){
+
+let i=0
+
+let interval=setInterval(()=>{
+
+if(i>=cityTemps.length){
+clearInterval(interval)
+return
+}
+
+document.getElementById("cityTemp").innerText=cityTemps[i]+"°C"
+document.getElementById("natureTemp").innerText=natureTemps[i]+"°C"
+
+let cityColor=200+cityTemps[i]*2
+let natureColor=150+natureTemps[i]
+
+document.getElementById("city").style.background=
+`rgb(255,${150-i*5},${150-i*10})`
+
+document.getElementById("nature").style.background=
+`rgb(${100-i*3},200,100)`
+
+i++
+
+},800)
+
+}
+
+</script>
+
+</body>
+</html>
